@@ -54,17 +54,17 @@ Máquina de estados: <entidad>
 
 El artículo argumenta que los diagramas UML están subvalorados, y que un diagrama de secuencia sirve a audiencias distintas de quien programa. Según el artículo, ¿a qué otro rol, además de quien programa, le sirve un diagrama de secuencia, y para qué lo usa?
 
-_(tu respuesta)_
+Al personal de negocio y a los analistas de negocio: el personal de negocio lo usa para mostrar cómo interactúan los objetos del negocio, y los analistas lo usan para refinar los casos de uso y convertirlos en requerimientos más formales.
 
 ## Ejercicio 1: secuencia de "Reservar una cancha"
 Antes de que yo lo resuelva: en tu diagrama de robustez de la sesión pasada, ¿el control llama primero a `Cancha`/`Reserva`, o llama primero a la frontera para confirmar algo con el estudiante?
 
-_(tu respuesta)_
+Primero a las entidades (`Cancha`/`Reserva`) para verificar la disponibilidad del horario. Solo cuando ya tiene el resultado (reserva registrada o rechazada) le responde a la frontera para que se lo muestre al estudiante.
 
 ## Ejercicio 2: actividad del mismo flujo
 Antes de que yo lo resuelva: si tuvieras que explicarle este flujo a alguien que no conoce ninguna de tus clases, ¿usarías el diagrama de secuencia del Ejercicio 1 o preferirías otro tipo de diagrama? ¿Por qué?
 
-_(tu respuesta)_
+Preferiría un diagrama de actividad. El de secuencia está organizado alrededor de las clases y los mensajes entre ellas, que esa persona no conoce; el de actividad muestra el flujo como pasos y decisiones ("¿el horario está libre? sí/no"), que se entiende sin saber nada del diseño interno.
 
 ## Ejercicio 3: secuencia y máquina de estados de "Cancelar una reserva"
 
@@ -78,9 +78,19 @@ Secuencia: Cancelar una reserva
 Lifelines: Estudiante : Actor, PantallaDeCancelacion : Frontera,
            ControladorDeCancelacion : Control, Reserva : Entidad
 
-1.
-2.
-3.
+1. Estudiante → PantallaDeCancelacion: cancelarReserva(id_reserva)
+2. PantallaDeCancelacion → ControladorDeCancelacion: cancelar(id_reserva, hora_actual)
+3. ControladorDeCancelacion → Reserva: cancelar(hora_actual)
+4. Reserva -->> ControladorDeCancelacion: estado = Cancelada
+5. ControladorDeCancelacion -->> PantallaDeCancelacion: cancelación regular registrada
+6. PantallaDeCancelacion -->> Estudiante: "Tu reserva fue cancelada"
+
+alt faltan menos de 2 horas para el inicio (no-show)
+    3.a.1 ControladorDeCancelacion → Reserva: cancelar(hora_actual)
+    3.a.2 Reserva -->> ControladorDeCancelacion: estado = NoShow
+    3.a.3 ControladorDeCancelacion -->> PantallaDeCancelacion: cancelación registrada como no-show
+    3.a.4 PantallaDeCancelacion -->> Estudiante: "Cancelaste con menos de 2 horas: queda registrado como no-show"
+end
 ```
 
 ### Parte B: máquina de estados de `Reserva`
@@ -91,11 +101,11 @@ Construye la máquina de estados completa de `Reserva`, a partir de lo que ya sa
 Máquina de estados: Reserva
 
 (●) inicio → [Activa]
-[Activa] --cancelar() [ ]--> [        ]
-[Activa] --cancelar() [ ]--> [        ]
-[Activa] --                --> [Completada]
-[        ] → (◉) fin
-[        ] → (◉) fin
+[Activa] --cancelar() [faltan 2 horas o más para el inicio]--> [Cancelada]
+[Activa] --cancelar() [faltan menos de 2 horas para el inicio]--> [NoShow]
+[Activa] --completar() [llegó la hora de fin sin cancelación]--> [Completada]
+[Cancelada] → (◉) fin
+[NoShow] → (◉) fin
 [Completada] → (◉) fin
 ```
 
@@ -103,13 +113,13 @@ Completa las guardas y los estados que faltan. Necesitas cubrir, como mínimo, l
 
 ### Checklist final
 
-- [ ] El diagrama de secuencia usa las mismas clases del diagrama de robustez de la Sesión 4.1, sin clases nuevas.
-- [ ] El flujo alterno de no-show aparece en el diagrama de secuencia dentro de un recuadro `alt`.
-- [ ] La máquina de estados distingue `Cancelada` de `NoShow` con la misma guarda (faltan menos de 2 horas) que ya usa `Reserva.cancelar(hora_actual)`, sin inventar una condición nueva.
-- [ ] La máquina de estados incluye un estado para cuando la reserva se completa sin cancelación.
+- [x] El diagrama de secuencia usa las mismas clases del diagrama de robustez de la Sesión 4.1, sin clases nuevas.
+- [x] El flujo alterno de no-show aparece en el diagrama de secuencia dentro de un recuadro `alt`.
+- [x] La máquina de estados distingue `Cancelada` de `NoShow` con la misma guarda (faltan menos de 2 horas) que ya usa `Reserva.cancelar(hora_actual)`, sin inventar una condición nueva.
+- [x] La máquina de estados incluye un estado para cuando la reserva se completa sin cancelación.
 
 ## Antes de la próxima sesión
 
 En tu diagrama de robustez o de secuencia de esta semana, ¿qué parte del control tendrías que cambiar si mañana ReservaU agrega un tercer tipo de reserva, además de la regular y la de prioridad?
 
-_(tu respuesta)_
+La parte del control que decide, con condicionales, qué reglas aplicar según el tipo de reserva (si es regular o de prioridad: verificar disponibilidad, invocar `tiene_prioridad`, desplazar o no a otra reserva). Con un tercer tipo habría que agregar otra rama a ese if/else dentro del control, y probablemente también a la cancelación. Eso indica que esa decisión debería salir del control a objetos intercambiables (una clase por tipo de reserva), para agregar tipos sin modificar el control.

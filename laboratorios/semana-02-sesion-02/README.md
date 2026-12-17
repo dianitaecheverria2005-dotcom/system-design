@@ -12,7 +12,7 @@ Esta sesión no tiene código. El laboratorio es este documento: lo llenas duran
 
 De los 5 retos que menciona el artículo, ¿cuál te parece el más fácil de subestimar si nunca has levantado requerimientos antes? Una frase basta.
 
-El mas facil de subestimar en mi opinión es la ambiguedad o falta de información. AL principio del proyecto se puede creer que se tienen claros los objetivos del stakeholder, pero al avanzar es muy fácil llegar a conclusiones erróneas o confundir lo que realmente se quería decir con algún requerimiento si no se implementan las herramientas de visualización y prototipado correctamente. 
+El más fácil de subestimar, en mi opinión, es la ambigüedad o falta de información: al principio del proyecto se puede creer que los objetivos del stakeholder están claros, pero al avanzar es muy fácil llegar a conclusiones erróneas o malinterpretar lo que realmente quería decir con algún requerimiento si no se usan herramientas de visualización y prototipado para confirmarlo.
 
 ## El caso de hoy: una entrevista mal conducida
 
@@ -34,12 +34,24 @@ Cliente: Ok...
 ## Ejercicio 1: qué salió mal
 Antes de que yo revise cada intercambio: marca, línea por línea, cuáles preguntas del Analista te parecen problemáticas y por qué.
 
-El analista empezó con preguntas cerradas la entrevista, mientras que debió haber empezado preguntando los problemas que tenía el cliente con la aplicación en ese momento y partir desde allí con preguntas que validen los requerimientos verificables: "¿Qupe tan rápida debe ser esta aplicación? Por ejemplo, no debe demorar más de dos segundos." Además, debió proponer diferentes formas del inicio de sesión para verificar que el cliente esté satisfecho con un login con google y no quiera cambiar este requerimiento más adelante. 
+- **"Entonces, ¿usted quiere una app rápida y fácil de usar, verdad?"**: es una pregunta cerrada y sugestiva; ya trae la respuesta y solo pide un "sí". Además "rápida" y "fácil de usar" no se pueden verificar. Debió empezar con una pregunta abierta sobre el problema actual del cliente y luego precisar, por ejemplo: "¿qué tan rápida debe ser? ¿Le sirve que cada consulta tarde menos de 2 segundos?".
+- **"¿Le parece bien si usamos un login con Google?"**: propone una solución técnica antes de entender la necesidad. El cliente acepta sin convicción ("supongo..."). Debió preguntar quiénes usan el sistema y cómo se identifican hoy, y en todo caso ofrecer opciones para validar que el cliente esté satisfecho y no cambie el requerimiento más adelante.
+- **"¿Y el sistema debe soportar muchos usuarios al mismo tiempo?"**: otra pregunta cerrada; el cliente responde con algo vago ("bastantes") y el analista no profundiza ni pide un número.
+- **"Entendido, entonces lo diseñamos para alta escala. ¿Algo más?"**: el analista toma una decisión de diseño a partir de un dato ambiguo y cierra la conversación con un "¿algo más?" que invita a terminar.
+- **"Ah, sí, eso lo resolvemos con la base de datos. ¿Cerramos aquí?"**: es el error más grave. El cliente por fin cuenta su problema real (soporte tarda mucho porque busca el historial en tres sistemas distintos) y el analista lo descarta con una solución técnica genérica en vez de profundizar: cuánto se demoran hoy, qué datos del historial necesitan, qué son esos tres sistemas, cuánto debería tardar idealmente.
 
 ## Ejercicio 2: de ambiguo a verificable
 Antes de que yo lo resuelva: toma el requerimiento "el sistema debe soportar muchos usuarios al mismo tiempo" (extraído de la transcripción) y anota qué información falta para que alguien pueda comprobar, después de construido el sistema, si ese requerimiento se cumplió o no.
 
-El analista acept+o un requerimiento ambiguo cuando el cliente solo describió la palabra "bastantes." Debió haber preguntado un n+umero aproxic¿mado que el stakeholder consideraría muchos usuarios, para que así, al programar la aplicación, se realice es testeo de ella con el número que el cliente propuso y verificar que se cumplió. Además, debió preguntar en qué momento del día es que los usuarios ingresan más al sistema y que debería suceder con este si se super este número.
+El analista aceptó un requerimiento ambiguo cuando el cliente solo dijo "bastantes". Falta información para poder comprobarlo:
+
+- **Cuántos usuarios simultáneos**: un número concreto (por ejemplo, 200 usuarios conectados a la vez), para luego hacer una prueba de carga con ese número y verificar si se cumplió.
+- **Qué hacen esos usuarios**: qué operaciones realizan al mismo tiempo (consultar historial, crear registros, etc.).
+- **Con qué tiempo de respuesta**: por ejemplo, que el 95% de las consultas responda en menos de 2 segundos con esa carga.
+- **Cuándo ocurre el pico**: en qué momento del día o del mes entran más usuarios y por cuánto tiempo.
+- **Qué debe pasar si se supera ese número**: si el sistema debe degradarse de forma controlada, encolar solicitudes o rechazarlas con un mensaje.
+
+Reescritura verificable: "El sistema debe soportar 200 usuarios simultáneos consultando el historial de clientes, y el 95% de esas consultas debe responder en menos de 2 segundos".
 
 ## Ejercicio 3: elicitación simulada en parejas
 
@@ -98,3 +110,5 @@ Técnicas de elicitación que usaste (marca las que aplicaste):
 ## Antes de la próxima sesión
 
 Pregunta: si dos requerimientos parecen contradecirse (por ejemplo, "prioridad automática para equipos" vs "cualquier estudiante puede reservar libremente"), ¿de dónde sacas la regla para decidir cuál gana?
+
+**Respuesta:** no la invento yo como analista: la regla sale del stakeholder que es dueño del negocio (en este caso el administrador de los polideportivos) y de sus objetivos. Hay que volver a preguntarle, mostrarle el conflicto con un ejemplo concreto ("un estudiante reservó a las 5pm y un equipo oficial pide la misma cancha, ¿quién se queda?") y documentar la regla de prioridad que él decida (por ejemplo, "antes de las 6pm gana el equipo oficial"), para que quede como requerimiento verificable y no como suposición.

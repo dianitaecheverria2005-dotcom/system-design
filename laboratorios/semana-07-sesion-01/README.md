@@ -20,13 +20,13 @@ cd laboratorios/semana-07-sesion-01
 
 El artículo distingue el locking pesimista (bloquear el recurso antes de tocarlo) del optimista (verificar el conflicto solo al final, sin bloquear nada mientras tanto). Según el artículo, ¿en un escenario de alta contención (muchas solicitudes compitiendo por el mismo recurso al mismo tiempo), cuál de los dos evita más trabajo desperdiciado en reintentos?
 
-_(tu respuesta)_
+El locking pesimista. Con alta contención, en el optimista muchas solicitudes hacen todo el trabajo y al final fallan por conflicto y tienen que reintentar; en el pesimista las solicitudes esperan en fila, así que cada una trabaja una sola vez sobre datos que nadie más está modificando.
 
 ## Respuesta sobre la pregunta de la sesión pasada
 
 Dos estudiantes intentan reservar la misma cancha, el mismo horario, casi al mismo instante. `VerificadorDeDisponibilidad.esta_disponible(...)` responde que sí a ambos antes de que ninguna de las dos reservas se haya registrado todavía. ¿Qué tendría que pasar distinto para que solo una de las dos reservas termine confirmada?
 
-_(tu respuesta)_
+Verificar y registrar tienen que comportarse como una sola operación atómica: mientras una solicitud verifica y registra, la otra no puede intercalarse (lock pesimista), o bien la segunda tiene que detectar al registrar que el calendario cambió desde que verificó y ser rechazada (lock optimista con versión).
 
 ## Ejercicio 1: Reproducir la condición de carrera
 
@@ -34,11 +34,11 @@ Este ejercicio se resuelve en vivo, sobre `race_condicion_ejercicio1.py`. Antes 
 
 **Respuesta 1:** si dos hilos llaman a `esta_disponible(...)` para la misma cancha y el mismo horario, y ninguno de los dos ha llamado todavía a `calendario.registrar(...)`, ¿qué le responde `esta_disponible` al segundo hilo?
 
-_(tu respuesta)_
+Que sí está disponible (`True`). Como todavía ninguno registró su reserva, el calendario está vacío para ese horario y ambos hilos ven la cancha libre.
 
 **Respuesta 2:** después de correr `python3 race_condicion_ejercicio1.py`, ¿cuántas reservas activas y superpuestas quedan en el calendario para esa cancha y ese horario?
 
-_(tu respuesta)_
+Dos. Al correrlo imprime `Reservas registradas para Cancha 1, 2026-10-05, 18-19: 2`, las dos con estado `activa`, y `Ambas solicitudes obtuvieron una reserva: True`.
 
 ## Ejercicio 2: Evitar la doble reserva con locking pesimista
 
@@ -51,7 +51,7 @@ Ahora te toca a ti. `reserva_pesimista_ejercicio2.py` trae la clase `ReservadorP
    ```
 3. Antes de dar por terminado el ejercicio, responde: mientras un hilo tiene `self.lock` tomado dentro de `reservar(...)`, ¿qué hace un segundo hilo que llama a `reservar(...)` al mismo tiempo?
 
-_(tu respuesta)_
+Se queda bloqueado en su `self.lock.acquire()`, esperando sin verificar nada, hasta que el primer hilo libera el lock. Cuando por fin entra, verifica disponibilidad, ve la reserva que el primero ya registró y retorna `None`.
 
 ## Ejercicio 3: Evitar la doble reserva con locking optimista
 
@@ -64,15 +64,15 @@ El ejercicio más exigente de los tres. `reserva_optimista_ejercicio3.py` trae l
    ```
 3. Responde, con lo que mediste en tus propias pruebas: en ReservaU, donde muchos estudiantes intentan reservar las canchas más populares apenas se abre el horario (alta contención), ¿cuál de los dos, locking optimista o pesimista, deja a menos estudiantes con una solicitud rechazada por conflicto en vez de por falta de disponibilidad real?
 
-_(tu respuesta)_
+El pesimista. Lo medí lanzando 10 hilos a la vez sobre la misma cancha, cada uno pidiendo un horario distinto y libre: con `ReservadorPesimista` se rechazaron 0 de 10, y con `ReservadorOptimista` se rechazaron 9 de 10. En el optimista la versión es de todo el calendario, así que en cuanto uno registra, todos los demás que leyeron la versión anterior pierden la carrera aunque su horario siguiera libre (rechazo por conflicto, no por disponibilidad). En el pesimista cada solicitud espera su turno y verifica sobre el estado real, así que solo se rechaza cuando de verdad no hay disponibilidad. Con alta contención, el pesimista es más adecuado para ReservaU (a costa de que las solicitudes esperen en fila).
 
 ### Checklist final
 
-- [ ] `ReservadorPesimista.reservar` adquiere `self.lock` antes de verificar disponibilidad y lo libera en cada retorno.
-- [ ] `ReservadorOptimista.reservar` lee `self.calendario.version` antes de verificar disponibilidad, no después.
-- [ ] `ReservadorOptimista.reservar` nunca llama a `self.calendario.reservas.append(...)` directamente: toda escritura pasa por `intentar_registrar_con_version(...)`.
-- [ ] Corriendo cada prueba varias veces seguidas, ninguna de las dos soluciones deja pasar dos reservas superpuestas.
-- [ ] Los tests de `test_reserva_pesimista_ejercicio2.py` y `test_reserva_optimista_ejercicio3.py` pasan.
+- [x] `ReservadorPesimista.reservar` adquiere `self.lock` antes de verificar disponibilidad y lo libera en cada retorno.
+- [x] `ReservadorOptimista.reservar` lee `self.calendario.version` antes de verificar disponibilidad, no después.
+- [x] `ReservadorOptimista.reservar` nunca llama a `self.calendario.reservas.append(...)` directamente: toda escritura pasa por `intentar_registrar_con_version(...)`.
+- [x] Corriendo cada prueba varias veces seguidas, ninguna de las dos soluciones deja pasar dos reservas superpuestas.
+- [x] Los tests de `test_reserva_pesimista_ejercicio2.py` y `test_reserva_optimista_ejercicio3.py` pasan.
 
 ## Antes de la próxima sesión
 

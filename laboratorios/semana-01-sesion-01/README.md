@@ -82,3 +82,5 @@ Vas a reproducir, con tus propias manos, el flujo que se demostró en clase: cre
 ## Antes de la próxima sesión
 
 Ven a clase listo para discutir: ¿qué problema tendríamos si programamos un sistema grande sin ninguna forma de organizar el código en unidades relacionadas (la pregunta que abre la Sesión 2, sobre arquitectura de sistemas)?
+
+**Respuesta:** todo el código quedaría mezclado en un solo bloque: cada cambio podría romper partes que no tienen relación, nadie sabría dónde vive cada responsabilidad, sería muy difícil repartir el trabajo entre varias personas sin conflictos constantes, no se podría probar ni reutilizar una parte por separado y escalar o reemplazar una pieza obligaría a tocar todo el sistema. Por eso necesitamos una arquitectura que agrupe el código en unidades relacionadas con responsabilidades claras.

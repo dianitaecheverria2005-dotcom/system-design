@@ -28,13 +28,13 @@ class Notificador:
 class NotificadorCorreo(Notificador):
     def enviar(self, mensaje):
         # TODO 1: retorna "Correo institucional: " concatenado con mensaje
-        raise NotImplementedError
+        return "Correo institucional: " + mensaje
 
 
 class NotificadorSMS(Notificador):
     def enviar(self, mensaje):
         # TODO 2: retorna "SMS: " concatenado con mensaje
-        raise NotImplementedError
+        return "SMS: " + mensaje
 
 
 class CreadorDeNotificador:
@@ -45,13 +45,13 @@ class CreadorDeNotificador:
 class CreadorDeNotificadorCorreo(CreadorDeNotificador):
     def crear_notificador(self):
         # TODO 3: retorna una instancia de NotificadorCorreo
-        raise NotImplementedError
+        return NotificadorCorreo()
 
 
 class CreadorDeNotificadorSMS(CreadorDeNotificador):
     def crear_notificador(self):
         # TODO 4: retorna una instancia de NotificadorSMS
-        raise NotImplementedError
+        return NotificadorSMS()
 
 
 # TODO 5: la prueba de fuego del patron. Un Estudiante recibe avisos por
@@ -65,4 +65,6 @@ class CreadorDeNotificadorSMS(CreadorDeNotificador):
 # tu diseno todavia depende de un if/else disperso en vez de Factory
 # Method.
 def elegir_creador_de_notificador(solicitante):
-    raise NotImplementedError
+    if isinstance(solicitante, EquipoOficial):
+        return CreadorDeNotificadorSMS()
+    return CreadorDeNotificadorCorreo()

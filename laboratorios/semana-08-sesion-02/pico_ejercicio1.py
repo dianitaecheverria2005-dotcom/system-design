@@ -18,15 +18,11 @@ def simular_pico(servidor, cantidad, duracion):
     # una y otra (llegan todas en el mismo segundo). Cuenta cuantas
     # atendio el servidor y cuantas rechazo, y devuelve las dos cuentas
     # como una tupla (atendidas, rechazadas).
-    peticiones_atendidas = 0
-    
-    for peticion in range(cantidad):
+    atendidas = 0
+    for _ in range(cantidad):
         if servidor.atender(duracion):
-            peticiones_atendidas += 1
-
-    return(peticiones_atendidas, cantidad - peticiones_atendidas)
-
-    
+            atendidas += 1
+    return (atendidas, cantidad - atendidas)
 
 
 if __name__ == "__main__":

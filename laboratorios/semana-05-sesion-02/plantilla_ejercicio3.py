@@ -28,16 +28,18 @@ class ReservaPlantilla:
         # TODO 1: retorna una copia PROFUNDA (deep copy) de este objeto,
         # usando el modulo copy. Una copia superficial (shallow copy)
         # dejaria equipo_prestado apuntando a la misma lista original.
-        raise NotImplementedError
+        return copy.deepcopy(self)
 
     def con_fecha(self, fecha):
         # TODO 2: asigna self.fecha = fecha y retorna self, para poder
         # encadenar esta llamada justo despues de clonar().
-        raise NotImplementedError
+        self.fecha = fecha
+        return self
 
     def agregar_al_equipo_prestado(self, item):
         # TODO 3: agrega item a self.equipo_prestado y retorna self.
-        raise NotImplementedError
+        self.equipo_prestado.append(item)
+        return self
 
 
 # TODO 4: la prueba de fuego del patron. Dada una plantilla ya
@@ -46,4 +48,7 @@ class ReservaPlantilla:
 # con_fecha(...). Ninguna reserva de la lista debe compartir la lista
 # equipo_prestado con la plantilla original ni con las demas.
 def generar_reservas_recurrentes(plantilla, fechas):
-    raise NotImplementedError
+    reservas = []
+    for fecha in fechas:
+        reservas.append(plantilla.clonar().con_fecha(fecha))
+    return reservas

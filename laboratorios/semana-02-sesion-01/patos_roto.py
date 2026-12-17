@@ -63,17 +63,9 @@ class PatoDeGoma(Pato):
         granizo_de_goma = GraznidoDeGoma()
         super().__init__(no_vuela, granizo_de_goma)
 
-class PatoDeCarton(Pato):
+class PatoSeñuelo(Pato):
     def __init__(self):
-        no_vuela = NoVuela()
-        silencio = Silencioso()
-
-        super().__init__(no_vuela, silencio)
-        self.muerte = muerte
-
-        def deshace_en_lluvia(self):
-            self.muerte.deshace_en_lluvia()
-
+        super().__init__(NoVuela(), Silencioso())
 
 
 if __name__ == "__main__":
@@ -88,3 +80,10 @@ if __name__ == "__main__":
     goma.nadar()
     goma.graznar()
     goma.volar()  # un pato de goma no vuela. ¿Por que este codigo lo permite?
+
+    print()
+
+    senuelo = PatoSeñuelo()
+    senuelo.nadar()
+    senuelo.graznar()
+    senuelo.volar()

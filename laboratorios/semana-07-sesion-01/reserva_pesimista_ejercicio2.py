@@ -40,4 +40,12 @@ class ReservadorPesimista:
         # reserva (por ejemplo, una consulta a una base de datos), y
         # es lo que hace que la ventana de la condicion de carrera sea
         # real y no instantanea.
-        raise NotImplementedError
+        self.lock.acquire()
+        if not self.verificador.esta_disponible(cancha, fecha, hora_inicio, hora_fin):
+            self.lock.release()
+            return None
+        time.sleep(0.05)
+        reserva = Reserva(cancha, fecha, hora_inicio, hora_fin, solicitante)
+        self.calendario.registrar(reserva)
+        self.lock.release()
+        return reserva

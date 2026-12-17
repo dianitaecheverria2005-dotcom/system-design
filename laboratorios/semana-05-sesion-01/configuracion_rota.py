@@ -16,6 +16,12 @@ class GestorDeConfiguracion:
         GestorDeConfiguracion._instancia = self
 
     @staticmethod
+    def reiniciar():
+        """Punto de control del Singleton: borra la instancia compartida
+        para que cada prueba arranque con una configuracion limpia."""
+        GestorDeConfiguracion._instancia = None
+
+    @staticmethod
     def obtener_instancia():
         if GestorDeConfiguracion._instancia is None:
             GestorDeConfiguracion()

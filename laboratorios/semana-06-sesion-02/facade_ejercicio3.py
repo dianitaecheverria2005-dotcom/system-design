@@ -58,4 +58,7 @@ class FacadeDeReservas:
         # elegir_creador_de_notificador(reserva.solicitante) usando el
         # mensaje exacto "tu reserva fue registrada como " concatenado
         # con reserva.estado, y retorna ese mismo mensaje.
-        raise NotImplementedError
+        politica = elegir_politica_de_cancelacion(reserva.solicitante)
+        reserva.estado = politica.resolver(reserva.hora_inicio, hora_actual)
+        notificador = elegir_creador_de_notificador(reserva.solicitante).crear_notificador()
+        return notificador.enviar("tu reserva fue registrada como " + reserva.estado)

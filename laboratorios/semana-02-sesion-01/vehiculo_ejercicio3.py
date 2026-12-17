@@ -11,17 +11,22 @@ tests dependen de que existan exactamente asi.
 
 
 class ComportamientoMover:
+    """Cualquier comportamiento de movimiento implementa mover()."""
+
     def mover(self):
         raise NotImplementedError
 
+
 class ConducirPorCarretera(ComportamientoMover):
     def mover(self):
-        print("Conduciendo por carretera")
+        # TODO 1: retorna el string "Conduciendo por carretera."
+        return "Conduciendo por carretera."
 
 
 class NavegarPorAgua(ComportamientoMover):
     def mover(self):
-        print("Navegando por agua.")
+        # TODO 2: retorna el string "Navegando por agua."
+        return "Navegando por agua."
 
 
 class Vehiculo:
@@ -34,13 +39,16 @@ class Vehiculo:
 
 class Auto(Vehiculo):
     def __init__(self):
-        mueve_por_carretera = ConducirPorCarretera()
-        super().__init__(mueve_por_carretera)
+        # TODO 3: llama a super().__init__(...) con el comportamiento
+        # de conducir por carretera.
+        super().__init__(ConducirPorCarretera())
+
 
 class Bote(Vehiculo):
     def __init__(self):
-        mueve_por_agua = NavegarPorAgua()
-        super().__init__(mueve_por_agua)
+        # TODO 4: llama a super().__init__(...) con el comportamiento
+        # de navegar por agua.
+        super().__init__(NavegarPorAgua())
 
 
 # TODO 5: la prueba de fuego del patron. Un avion no conduce ni navega:
@@ -53,20 +61,17 @@ class Bote(Vehiculo):
 # una sola linea para que Avion funcione. Si tuviste que tocar alguna,
 # algo en tu diseno todavia depende de herencia en vez de composicion.
 
-class VuelaPorCielo(ComportamientoMover):
+
+class VolarPorElAire(ComportamientoMover):
     def mover(self):
-        print("Vuela por los cielos!")
+        return "Volando por el aire."
+
 
 class Avion(Vehiculo):
     def __init__(self):
-        vuela_por_aire = VuelaPorCielo()
-        super().__init__(vuela_por_aire)
+        super().__init__(VolarPorElAire())
+
 
 if __name__ == "__main__":
-    auto = Auto()
-    bote = Bote()
-    avion = Avion()
-
-    auto.mover()
-    bote.mover()
-    avion.mover()
+    for vehiculo in (Auto(), Bote(), Avion()):
+        print(vehiculo.mover())

@@ -36,4 +36,11 @@ class ReservadorOptimista:
         #    entre tu paso 1 y tu paso 4: retorna None (tu solicitud
         #    perdio la carrera, no queda ninguna reserva doble). Si
         #    retorna True, retorna la reserva.
-        raise NotImplementedError
+        version_leida = self.calendario.version
+        if not self.verificador.esta_disponible(cancha, fecha, hora_inicio, hora_fin):
+            return None
+        time.sleep(0.05)
+        reserva = Reserva(cancha, fecha, hora_inicio, hora_fin, solicitante)
+        if not self.calendario.intentar_registrar_con_version(reserva, version_leida):
+            return None
+        return reserva

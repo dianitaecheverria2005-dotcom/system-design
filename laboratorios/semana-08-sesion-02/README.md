@@ -20,13 +20,13 @@ cd laboratorios/semana-08-sesion-02
 
 El artículo arranca con un solo servidor que hace todo y lo va separando a medida que crecen los usuarios. Según el artículo, ¿cuáles son los dos problemas de seguir agrandando ese único servidor en vez de agregar otros?
 
-_(tu respuesta)_
+1) Tiene un límite físico: a un solo servidor solo se le puede agregar una cantidad limitada de CPU y memoria, no crece para siempre. 2) No tiene redundancia ni failover: si ese servidor se cae, se cae todo el sistema; es un punto único de falla.
 
 ## Respuesta sobre la pregunta de apertura
 
 Primer día de inscripciones: miles de estudiantes abren ReservaU en la misma hora. ¿Por qué no simplemente comprar un servidor más grande, y seguir comprando uno más grande cada semestre?
 
-_(tu respuesta)_
+Porque escalar verticalmente tiene un techo (llega un punto en que no existe una máquina más grande, y cada salto es cada vez más caro) y porque seguiría siendo un solo servidor: si se cae en pleno día de inscripciones, nadie puede reservar. Además, se pagaría todo el semestre por una máquina dimensionada para el pico de unos pocos días. Escalar horizontalmente (varios servidores detrás de un balanceador) permite agregar o quitar capacidad según la demanda y sobrevivir a la caída de uno.
 
 ## Ejercicio 1: El pico contra un solo servidor
 
@@ -34,11 +34,11 @@ Este ejercicio se resuelve en vivo, sobre `pico_ejercicio1.py`. Antes de que se 
 
 **Respuesta 1:** 250 solicitudes llegan en el mismo segundo a un servidor de capacidad 100. ¿Cuántas atiende y cuántas rechaza? ¿Y si el servidor tiene capacidad 300?
 
-_(tu respuesta)_
+Con capacidad 100 atiende 100 y rechaza 150 (`(100, 150)`). Con capacidad 300 atiende las 250 y no rechaza ninguna (`(250, 0)`).
 
 **Respuesta 2:** el servidor de capacidad 300 se cae a mitad de las inscripciones. ¿Cuántas de las 250 solicitudes se atienden?
 
-_(tu respuesta)_
+Ninguna: `(0, 250)`. Al ser el único servidor, cuando se cae se pierden todas las solicitudes, sin importar qué tan grande fuera.
 
 ## Ejercicio 2: Balanceador round robin con health check
 
@@ -51,7 +51,7 @@ Ahora te toca a ti. `balanceador_ejercicio2.py` trae la clase `BalanceadorRoundR
    ```
 3. Antes de dar por terminado el ejercicio, responde: si quitas la llamada a `health_check()` de tu solución, ¿qué prueba falla, y qué le pasaría en ReservaU a un estudiante cuya solicitud cae en ese turno?
 
-_(tu respuesta)_
+Falla `test_salta_un_servidor_caido`: los destinos siguen siendo `["a", "c", "a", "c"]`, pero `servidores[1].perdidas` queda en 2 en vez de 0, porque el balanceador le envía solicitudes al servidor caído. En ReservaU, la solicitud de ese estudiante se perdería: se quedaría esperando hasta que se agote el tiempo de espera y recibiría un error, aunque había otros servidores sanos que podían atenderlo.
 
 ## Ejercicio 3: Balanceador de menos conexiones
 
@@ -65,18 +65,18 @@ El ejercicio más exigente de los tres. `menos_conexiones_ejercicio3.py` trae la
    Dos de estas pruebas corren el mismo tráfico mixto (una solicitud de 10 segundos seguida de una de 1 segundo, cuatro veces) con tu balanceador del Ejercicio 2 y con el de este ejercicio, usando `simular_trafico(...)` de `servidor.py`.
 3. Responde, con lo que muestran esas dos pruebas: ¿cuántas conexiones activas le quedan a cada servidor al final con cada algoritmo, y por qué round robin las reparte así?
 
-_(tu respuesta)_
+Con round robin, `a` termina con 4 conexiones activas y `b` con 0; con menos conexiones, quedan 2 y 2. Round robin solo alterna turnos sin mirar la carga: como el tráfico alterna largas (10 s) y cortas (1 s), todas las largas caen en `a` (turnos 1, 3, 5, 7) y todas las cortas en `b`, que se liberan al siguiente segundo. Menos conexiones mira cuántas tiene ocupadas cada servidor en ese momento y manda la siguiente larga al que está más libre.
 
 4. Responde: ahora el balanceador es el único punto de entrada a los servidores de ReservaU. ¿Qué pasa si se cae, y qué propondrías para que esa caída no detenga el sistema?
 
-_(tu respuesta)_
+Si se cae el balanceador, ninguna solicitud llega a los servidores aunque estén sanos: se convierte en el nuevo punto único de falla. Propondría tener al menos dos balanceadores redundantes (activo-pasivo con una IP virtual/flotante que pasa al de respaldo cuando el principal falla su health check, o activo-activo con DNS que apunte a ambos), o usar un balanceador administrado de la nube que ya es redundante entre zonas.
 
 ### Checklist final
 
-- [ ] `BalanceadorRoundRobin.enviar` consulta `health_check()` antes de enviar a cada servidor.
-- [ ] `BalanceadorRoundRobin.enviar` nunca pasa dos veces por el mismo servidor en un mismo envío, y devuelve `None` si ninguno puede atender.
-- [ ] `BalanceadorMenosConexiones.enviar` compara `conexiones_activas()` solo entre servidores sanos que pueden atender.
-- [ ] Los tests de `test_pico_ejercicio1.py`, `test_balanceador_ejercicio2.py` y `test_menos_conexiones_ejercicio3.py` pasan.
+- [x] `BalanceadorRoundRobin.enviar` consulta `health_check()` antes de enviar a cada servidor.
+- [x] `BalanceadorRoundRobin.enviar` nunca pasa dos veces por el mismo servidor en un mismo envío, y devuelve `None` si ninguno puede atender.
+- [x] `BalanceadorMenosConexiones.enviar` compara `conexiones_activas()` solo entre servidores sanos que pueden atender.
+- [x] Los tests de `test_pico_ejercicio1.py`, `test_balanceador_ejercicio2.py` y `test_menos_conexiones_ejercicio3.py` pasan.
 
 ## Antes de la próxima sesión
 
@@ -84,4 +84,4 @@ _(tu respuesta)_
 
 Hoy pusiste tres servidores detrás de un balanceador, pero los tres siguen leyendo y escribiendo en la misma base de datos. Cuando ReservaU tenga 500 millones de reservas, ¿qué se rompe primero?
 
-_(tu respuesta)_
+La base de datos única. Los tres servidores escalan horizontalmente, pero todos leen y escriben en la misma base: con 500 millones de reservas, las tablas e índices ya no caben bien en memoria, las consultas se vuelven lentas, las escrituras compiten por los mismos recursos y locks, y una sola máquina no da abasto en almacenamiento ni en throughput. Además vuelve a ser un punto único de falla. Habría que repartir los datos (sharding) y/o replicar para lecturas.

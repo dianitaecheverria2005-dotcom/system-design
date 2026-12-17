@@ -21,29 +21,29 @@ Mira las dos líneas de salida: una reserva construida con un constructor de 8 p
 
 Antes de que se abra la discusión: según el artículo, ¿qué hace exactamente el patrón Builder para resolver el problema del constructor telescópico, más allá de "tener menos parámetros"?
 
-_(tu respuesta)_
+Separa la construcción del objeto de su representación: en vez de un constructor con muchos parámetros posicionales, un objeto auxiliar (el Builder) recibe los obligatorios al inicio y cada opcional mediante un método con nombre propio que retorna el mismo Builder; al final `build()`/`construir()` arma el objeto. Así cada valor queda identificado por su nombre, solo se llaman los pasos que aplican y el resto toma su valor por defecto.
 
 ## Ejercicio 1: Builder para ReservaU
 Este ejercicio se resuelve en vivo, sobre `reserva_builder.py`. Antes de que se muestre la comparación completa, responde:
 
 **Respuesta 1:** si no llamas a `con_recurrencia(...)` sobre un `ReservaBuilder`, ¿qué valor queda en `recurrente` de la reserva final?
 
-_(tu respuesta)_
+`False`, el valor por defecto que `ReservaBuilder.__init__` asigna a `self._recurrente` (y `semanas_de_recurrencia` queda en `1`).
 
 **Respuesta 2:** ¿por qué cada método de `ReservaBuilder` (`con_recurrencia`, `con_equipo_prestado`, `con_notas`) retorna `self` en vez de no retornar nada?
 
-_(tu respuesta)_
+Para poder encadenar las llamadas (interfaz fluida): `ReservaBuilder(...).con_recurrencia(4).con_equipo_prestado([...]).construir()`. Si retornaran `None`, después del primer método ya no habría un objeto sobre el cual seguir llamando.
 
 ## Ejercicio 2: Abstract Factory para las sedes de ReservaU
 Seguimos con `fabrica_de_campus.py`, donde Campus Norte y Campus Sur necesitan un validador de horario y un notificador compatibles entre sí.
 
 **Respuesta 1:** antes de ver la solución, ¿qué pasaría si `procesar_reserva` recibiera el validador de una sede y el notificador de otra?
 
-_(tu respuesta)_
+Se mezclarían productos de familias distintas: por ejemplo, validaría con el horario de Campus Sur (7 a 23) pero avisaría con el prefijo "[Campus Norte]". El estudiante recibiría un mensaje de una sede con reglas de otra, y el resultado sería inconsistente sin que nada lo detecte.
 
 **Respuesta 2:** ¿por qué `procesar_reserva` recibe una sola fábrica como parámetro, en vez de recibir el validador y el notificador por separado?
 
-_(tu respuesta)_
+Porque la fábrica garantiza que el validador y el notificador pertenecen a la misma familia (la misma sede). Con una sola fábrica es imposible combinar piezas de sedes distintas, y `procesar_reserva` no necesita conocer las clases concretas; agregar una sede nueva es solo crear otra fábrica.
 
 ## Ejercicio 3: Prototype para reservas recurrentes
 
@@ -57,16 +57,18 @@ Ahora te toca aplicar Prototype: `plantilla_ejercicio3.py` modela una plantilla 
 3. Cuando los primeros 4 tests pasen, resuelve el TODO 4: `generar_reservas_recurrentes(plantilla, fechas)`, que retorna una lista con un clon de la plantilla por cada fecha, cada uno con su propia fecha asignada.
 4. Antes de dar por terminado el ejercicio, revisa: si le agregas un ítem al equipo prestado de una de las reservas generadas, ¿cambia el equipo prestado de la plantilla original o el de las demás reservas de la lista? Si cambia, `clonar()` todavía está haciendo una copia superficial en vez de una copia profunda.
 
+**Respuesta:** no cambia. `clonar()` usa `copy.deepcopy`, así que cada reserva generada tiene su propia lista `equipo_prestado`; el test `test_generar_reservas_recurrentes_no_comparte_equipo_prestado_entre_clones` lo comprueba.
+
 ### Checklist final
 
-- [ ] `clonar()` usa `copy.deepcopy`, no una copia superficial ni una asignación directa.
-- [ ] `con_fecha` y `agregar_al_equipo_prestado` retornan `self`, permitiendo encadenar llamadas.
-- [ ] `generar_reservas_recurrentes` retorna una reserva por cada fecha de la lista recibida.
-- [ ] Ninguna reserva generada comparte su lista `equipo_prestado` con la plantilla original ni con las demás reservas generadas.
-- [ ] Los 5 tests de `test_plantilla_ejercicio3.py` pasan.
+- [x] `clonar()` usa `copy.deepcopy`, no una copia superficial ni una asignación directa.
+- [x] `con_fecha` y `agregar_al_equipo_prestado` retornan `self`, permitiendo encadenar llamadas.
+- [x] `generar_reservas_recurrentes` retorna una reserva por cada fecha de la lista recibida.
+- [x] Ninguna reserva generada comparte su lista `equipo_prestado` con la plantilla original ni con las demás reservas generadas.
+- [x] Los 5 tests de `test_plantilla_ejercicio3.py` pasan.
 
 ## Antes de la próxima sesión
 
 El PSet 1 ya extrajo la política de prioridad de `EquipoOficial` a su propia clase, por composición, sin nombrar ese movimiento todavía. La próxima sesión le pone nombre. ¿Qué tendría que cambiar en ReservaU si mañana aparece una tercera política de prioridad, además de la actual y la de un estudiante regular, sin esa política estar aislada en su propia clase?
 
-_(tu respuesta)_
+Habría que abrir `EquipoOficial` (y cualquier otro lugar donde se decide la prioridad) y agregar otro `if/elif` con la nueva regla, mezclándola con las existentes. Cada política nueva obliga a modificar código que ya funciona y a volver a probarlo todo. Con la política aislada en su propia clase, bastaría con crear una clase nueva e inyectarla por composición (lo que la próxima sesión nombra como Strategy).

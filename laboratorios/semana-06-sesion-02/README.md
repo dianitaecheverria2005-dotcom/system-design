@@ -21,35 +21,35 @@ Mira las dos líneas de salida: la primera reserva se confirma, la segunda (mism
 
 Antes de que se abra la discusión: según el artículo, después de que existe una Facade, ¿el código cliente pierde la posibilidad de hablar directo con un subsistema, o solo deja de ser obligatorio para el caso común?
 
-_(tu respuesta)_
+No lo pierde: la Facade no oculta ni bloquea los subsistemas, solo ofrece una interfaz simplificada para el caso común. Si un cliente necesita algo más fino, todavía puede hablar directamente con el subsistema.
 
 ## Respuesta sobre la pregunta de apertura
 
 **Respuesta:** si `registrar_reserva_desde_formulario_web` y `registrar_reserva_desde_conserje` repiten la misma secuencia de 3 llamadas a los subsistemas, ¿qué problema aparece cuando ReservaU necesita agregar un cuarto paso obligatorio al flujo?
 
-_(tu respuesta)_
+Hay que agregar ese paso en cada función que repite la secuencia (las dos de hoy y cualquier otro punto de entrada futuro). Es fácil olvidar uno y que un canal registre reservas sin el paso obligatorio, y la lógica del flujo queda duplicada y acoplada a los tres subsistemas en varios lugares.
 
 ## Ejercicio 1: Construir la Facade
 Este ejercicio se resuelve en vivo, sobre `cliente_sin_facade.py`. Antes de que se muestre la solución, responde:
 
 **Respuesta 1:** ¿qué subsistemas necesita conocer `FacadeDeReservas` para poder ofrecer un método `reservar(...)` completo?
 
-_(tu respuesta)_
+Los tres subsistemas: `VerificadorDeDisponibilidad` (para saber si el horario está libre), `CalendarioDeCancha` (para registrar la `Reserva`) y el de notificación (`elegir_creador_de_notificador`, para avisar al solicitante por correo o SMS).
 
 **Respuesta 2:** con la Facade ya construida, ¿en cuántos lugares del código hay que agregar un cuarto paso obligatorio (por ejemplo, un log de auditoría)?
 
-_(tu respuesta)_
+En uno solo: dentro de `FacadeDeReservas.reservar(...)`. Todos los puntos de entrada lo heredan automáticamente.
 
 ## Ejercicio 2: Ambos puntos de entrada usando la Facade
 Seguimos con los mismos dos puntos de entrada de `cliente_sin_facade.py` (formulario web, registro de conserje), ahora usando `FacadeDeReservas`.
 
 **Respuesta 1:** antes de ver el refactor, ¿qué clases o funciones esperas que ya no aparezcan mencionadas dentro de `registrar_reserva_desde_formulario_web` ni de `registrar_reserva_desde_conserje`?
 
-_(tu respuesta)_
+`VerificadorDeDisponibilidad`/`verificador.esta_disponible`, `Reserva`, `CalendarioDeCancha`/`calendario.registrar` y `elegir_creador_de_notificador`/`crear_notificador`. Las dos funciones solo llaman a `facade.reservar(...)` y muestran el resultado.
 
 **Respuesta 2:** ¿Facade elimina la lógica de verificar disponibilidad, registrar en el calendario y notificar, o solo cambia dónde vive esa lógica?
 
-_(tu respuesta)_
+Solo cambia dónde vive: la verificación, el registro y la notificación siguen existiendo en los subsistemas y se coordinan dentro de la Facade. Lo que desaparece es la duplicación de esa coordinación en cada cliente.
 
 ## Ejercicio 3: Extender la Facade con cancelar
 
@@ -62,16 +62,18 @@ Ahora te toca extender `FacadeDeReservas`: `facade_ejercicio3.py` ya trae `reser
    ```
 3. Antes de dar por terminado el ejercicio, revisa: ¿tu método `cancelar` llama a `elegir_politica_de_cancelacion` y a `elegir_creador_de_notificador`, o reimplementa esa lógica con su propio `isinstance`? Si la reimplementa, no estás reutilizando el Strategy de la sesión pasada.
 
+**Respuesta:** llama a las dos funciones. `cancelar` no tiene ningún `isinstance` propio: obtiene la política con `elegir_politica_de_cancelacion(reserva.solicitante)` y el notificador con `elegir_creador_de_notificador(reserva.solicitante)`.
+
 ### Checklist final
 
-- [ ] `cancelar` usa `elegir_politica_de_cancelacion(reserva.solicitante)`, sin repetir la lógica de la política con un `isinstance` propio.
-- [ ] `reserva.estado` queda actualizado con el resultado de `politica.resolver(...)` antes de construir el mensaje de notificación.
-- [ ] El mensaje de notificación es exactamente `"tu reserva fue registrada como "` concatenado con `reserva.estado`.
-- [ ] Después de cancelar, `verificador.esta_disponible(...)` vuelve a retornar `True` para ese mismo horario.
-- [ ] Los 5 tests de `test_facade_ejercicio3.py` pasan.
+- [x] `cancelar` usa `elegir_politica_de_cancelacion(reserva.solicitante)`, sin repetir la lógica de la política con un `isinstance` propio.
+- [x] `reserva.estado` queda actualizado con el resultado de `politica.resolver(...)` antes de construir el mensaje de notificación.
+- [x] El mensaje de notificación es exactamente `"tu reserva fue registrada como "` concatenado con `reserva.estado`.
+- [x] Después de cancelar, `verificador.esta_disponible(...)` vuelve a retornar `True` para ese mismo horario.
+- [x] Los 5 tests de `test_facade_ejercicio3.py` pasan.
 
 ## Antes de la próxima sesión
 
 Dos estudiantes intentan reservar la misma cancha, el mismo horario, casi al mismo instante. `VerificadorDeDisponibilidad.esta_disponible(...)` responde que sí a ambos antes de que ninguna de las dos reservas se haya registrado todavía. ¿Qué tendría que pasar distinto para que solo una de las dos reservas termine confirmada?
 
-_(tu respuesta)_
+La verificación y el registro tienen que ocurrir como una sola operación atómica: mientras una solicitud verifica y registra, la otra no puede intercalarse. Por ejemplo, tomando un lock sobre esa cancha y horario (control pesimista) o registrando con una versión del calendario y rechazando la escritura si la versión cambió entre la lectura y el registro (control optimista). Así la segunda solicitud vuelve a verificar, ve la reserva ya registrada y es rechazada.

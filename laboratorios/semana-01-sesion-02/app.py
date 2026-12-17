@@ -30,7 +30,7 @@ def espacios_disponibles(espacios):
     el archivo test_app.py depende de que se llame exactamente asi.
     """
     # TODO: reemplaza la linea siguiente por tu implementacion
-    raise NotImplementedError
+    return sum(1 for espacio in espacios if not espacio["ocupado"])
 
 
 @app.route("/")
