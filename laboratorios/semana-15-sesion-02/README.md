@@ -28,13 +28,13 @@ Hoy no hay código. Necesitas papel, o una pizarra en línea (Excalidraw, tldraw
 
 Según el artículo, ¿por qué un ingeniero que sabe diseñar sistemas puede fallar la entrevista? Nombra dos de las trampas que describe.
 
-_(tu respuesta)_
+Porque la entrevista no evalúa solo si el diseño es correcto, sino el criterio con que se llega a él: muchos candidatos que saben diseñar fallan porque malinterpretan qué se está evaluando. Dos trampas: (1) **depender de arquitecturas memorizadas**: repetir un diseño "de manual" en vez de partir de los requerimientos de ese problema (el enunciado es ambiguo a propósito para ver si preguntas); y (2) **diseñar nombrando tecnologías** (Kafka, DynamoDB, etc.) sin justificar por qué ni comparar alternativas. También menciona no saber corregir el rumbo cuando el entrevistador cambia una restricción.
 
 ## Respuesta sobre la pregunta de la sesión pasada
 
 "Diseña ReservaU para un millón de estudiantes". ¿Qué es lo primero que dices, antes de dibujar nada?
 
-_(tu respuesta)_
+Que antes de dibujar quiero aclarar los requerimientos: qué se reserva y quién reserva, qué reglas hay (cupos, prioridad, cancelaciones), cuántos estudiantes activos hay y cuándo es el pico, qué latencia se espera al reservar y qué tan estricta debe ser la consistencia (nunca una doble reserva). Con esos números hago la estimación y recién entonces propongo el diseño.
 
 ## Ejercicio 1: ReservaU para un millón de estudiantes
 
@@ -46,11 +46,13 @@ _(tu respuesta)_
 
 **Respuesta 2, al terminar el paso 2:** antes de que se muestre la cuenta, ¿cuántas reservas por segundo esperas en el pico del lunes a las 7:00? ¿Hace falta partir la base de datos en varias?
 
-_(tu respuesta)_
+Con los datos de la tarjeta: 1.000.000 × 40% × 2 = 800.000 reservas por semana. Un cuarto en los primeros 10 minutos del lunes: 200.000 reservas en 600 s ≈ **330 reservas por segundo** en el pico, y con 10 consultas de disponibilidad por cada reserva lograda, unas **3.300 consultas por segundo**. En volumen son unas 800.000 × 52 ≈ 42 millones de reservas al año; a unos 100-200 bytes cada una, menos de 10 GB por año.
+
+No hace falta partir la base por volumen: unos pocos GB al año y 330 escrituras por segundo caben en una sola primaria bien dimensionada. Las 3.300 lecturas por segundo se resuelven con caché de disponibilidad (puede tardar unos segundos en actualizarse) y réplicas de lectura, no con sharding.
 
 **Respuesta 3, al terminar el paso 6:** ¿cuál fue el cuello de botella principal? ¿Es el volumen de datos, el volumen de peticiones u otra cosa?
 
-_(tu respuesta)_
+Otra cosa: la contención sobre las mismas franjas. Las 50 canchas de fútbol de 18:00 a 21:00 son unas 1000 franjas por semana, y a las 7:00:01 miles de personas intentan reservar exactamente las mismas filas; además, la oferta total (3000 espacios × 15 franjas × 7 días = 315.000 franjas por semana) es menor que la demanda de 800.000. El problema no es cuántos datos hay ni el total de peticiones, sino garantizar que nunca haya doble reserva en una franja muy disputada con latencia de menos de un segundo: hace falta una escritura atómica por franja (restricción única o lock por franja) y rechazar rápido a los que pierden, con la disponibilidad servida desde caché.
 
 **Tu hoja de evaluación del candidato:** llena [`hoja_de_evaluacion.md`](./hoja_de_evaluacion.md) mientras miras, y anota aquí el paso que más tiempo se pasó de lo previsto.
 
@@ -126,4 +128,4 @@ _(tu respuesta)_
 
 ¿Qué requerimiento no funcional de tu ReservaU vas a cuantificar, y con qué número?
 
-_(tu respuesta)_
+La latencia de reservar en el pico: el 99% de las reservas debe confirmarse (o rechazarse) en menos de 1 segundo con 330 reservas por segundo, sin ninguna doble reserva. También la frescura de la disponibilidad: la pantalla puede mostrar datos con hasta 5 segundos de atraso.

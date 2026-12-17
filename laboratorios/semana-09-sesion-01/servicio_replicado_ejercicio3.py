@@ -14,7 +14,7 @@ from datos_reservas import ReservaRegistrada
 
 
 class ServicioDeReservasReplicado:
-    def _init_(self, base):
+    def __init__(self, base):
         self.base = base
         self.siguiente_id = 1
 
@@ -22,9 +22,9 @@ class ServicioDeReservasReplicado:
         # TODO: devuelve True si ninguna reserva ocupa esa cancha, en ese
         # campus, esa fecha y esa hora. Elige de que nodo leer: esta
         # respuesta decide si se acepta una reserva nueva.
-        reservas = self.base.leer_de_primaria()
-        for r in reservas:
-            if r.campus == campus and r.cancha == cancha and r.fecha == fecha and r.hora == hora:
+        for reserva in self.base.leer_de_primaria():
+            if (reserva.campus == campus and reserva.cancha == cancha
+                    and reserva.fecha == fecha and reserva.hora == hora):
                 return False
         return True
 
@@ -45,18 +45,17 @@ class ServicioDeReservasReplicado:
             reservas = self.base.leer_de_primaria()
         else:
             reservas = self.base.leer_de_replica()
-        resultado = []
-        for r in reservas:
-            if r.id_estudiante == id_estudiante:
-                resultado.append(r)
-        return resultado
+        propias = []
+        for reserva in reservas:
+            if reserva.id_estudiante == id_estudiante:
+                propias.append(reserva)
+        return propias
 
     def ocupacion_del_campus(self, campus):
         # TODO: devuelve cuantas reservas tiene el campus. Es el reporte
         # que mira la administracion una vez al dia: elige de que nodo leer.
-        reservas = self.base.leer_de_replica()
-        contador = 0
-        for r in reservas:
-            if r.campus == campus:
-                contador = contador + 1
-        return contador
+        cantidad = 0
+        for reserva in self.base.leer_de_replica():
+            if reserva.campus == campus:
+                cantidad += 1
+        return cantidad

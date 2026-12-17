@@ -22,13 +22,13 @@ El Ejercicio 3 importa `Recurso` y `Reservable` de `inventario_ejercicio2.py`, a
 
 Según el artículo, ¿qué problema resuelve el patrón Composite? ¿Qué tienen en común, en su ejemplo, el objeto simple y el compuesto?
 
-_(tu respuesta)_
+Composite resuelve cómo trabajar con estructuras en forma de árbol (partes que contienen otras partes) sin que el código cliente tenga que distinguir si está frente a un objeto individual o a un grupo de objetos: se tratan de forma uniforme. En el ejemplo, el objeto simple (la hoja) y el compuesto implementan la misma interfaz común (el componente), con las mismas operaciones; la hoja hace el trabajo ella misma y el compuesto delega la operación en cada uno de sus hijos y combina los resultados.
 
 ## Respuesta sobre la pregunta de la sesión pasada
 
 Con las salas de estudio en los pisos de la biblioteca y los proyectores en las salas, ¿cómo recorrerías el campus para saber qué hay libre el martes de 18 a 19? ¿Qué pasa con ese recorrido si mañana agregan un nivel más?
 
-_(tu respuesta)_
+Lo recorrería como un árbol, de arriba hacia abajo: campus → edificios (complejo deportivo, biblioteca) → pisos → salas → proyectores, preguntando en cada espacio simple si está libre de 18 a 19 y juntando los resultados. Si lo escribo con un ciclo por nivel que pregunta el tipo de cada cosa, al agregar un nivel nuevo el recorrido deja de verlo (no entra a ese nivel) hasta que lo modifique y agregue otro ciclo. Con una interfaz común en la que cada grupo le pregunta a sus hijos, el nuevo nivel se recorre solo.
 
 ## Ejercicio 1: la jerarquía de espacios del campus
 
@@ -42,15 +42,15 @@ Antes de que se muestre cada resultado, responde:
 
 **Respuesta 1:** en el campus de la Parte A, la cancha-1 y la sala-102 están reservadas de 18 a 19. Hay 3 canchas y 3 salas. ¿Qué devuelve `buscar_libres_preguntando` para esa franja, y por qué?
 
-_(tu respuesta)_
+Devuelve `['cancha-2', 'cancha-3']`: solo las canchas libres, ninguna sala. La búsqueda recorre un solo nivel debajo de cada edificio y solo agrega lo que es `Espacio`; en la biblioteca lo que encuentra son objetos `Piso`, no `Espacio`, así que los ignora y nunca entra a ver sus salas (sala-101 y sala-201 están libres pero no aparecen). Se escribió antes de que la biblioteca tuviera pisos.
 
 **Respuesta 2:** con la Parte B resuelta, `biblioteca.libres(18, 19)` y `campus.libres(18, 19)` se llaman igual. ¿Qué devuelve cada una? ¿Qué habría que cambiar en `GrupoDeRecursos` para que la búsqueda vea un "Ala norte" dentro de un "Piso 3"?
 
-_(tu respuesta)_
+`biblioteca.libres(18, 19)` devuelve `['sala-101', 'sala-201']` y `campus.libres(18, 19)` devuelve `['cancha-2', 'cancha-3', 'sala-101', 'sala-201']`. No habría que cambiar nada en `GrupoDeRecursos`: "Ala norte" sería otro `GrupoDeRecursos` agregado con `agregar` dentro del grupo "Piso 3", y como cada grupo le pide `libres` a sus hijos sin preguntar de qué clase son, la búsqueda llega a cualquier profundidad.
 
 **Respuesta 3:** ¿cuál es la capacidad total de la biblioteca, y en qué momento deja de llamarse `capacidad_total` hacia abajo?
 
-_(tu respuesta)_
+18 (sala-101 con 4, sala-102 con 6 y sala-201 con 8). La llamada deja de bajar cuando llega a un `EspacioSimple` (una hoja), que devuelve su propia capacidad sin llamar a nadie más; ahí termina la recursión.
 
 ## Durante los ConcepTests
 
@@ -86,11 +86,11 @@ _(tu respuesta)_
    ```
 3. Responde: `reservar_en` encuentra el recurso por su nombre y lo reserva, sin saber si es una cancha o un proyector, ni en qué nivel está. ¿Qué tuviste que cambiar en `Grupo` o en `Reservable` para que `test_un_tipo_nuevo_no_cambia_ningun_metodo` pasara con los casilleros?
 
-_(tu respuesta)_
+Nada. El tipo es solo un dato de cada `Reservable` (un texto), y `Grupo` no pregunta tipos ni clases: delega en sus hijos. Un casillero es un `Reservable` más con tipo `"casillero"` dentro de un `Grupo` nuevo, y todas las operaciones funcionan sin modificar ningún método.
 
 4. Responde: `agregar` está en `Grupo` y no en `Recurso`. ¿Qué ganas y qué pierdes con eso? Piensa en qué pasa si alguien llama `agregar` sobre un proyector.
 
-_(tu respuesta)_
+Gano seguridad: una hoja no puede tener hijos, así que llamar `agregar` sobre un proyector falla de inmediato (`AttributeError`) en vez de aceptar un hijo que nunca se recorrería, y la interfaz de las hojas queda limpia. Pierdo uniformidad: el código cliente ya no puede tratar a todos los nodos igual para armar el árbol; para agregar tiene que saber que está frente a un `Grupo`. Es el clásico compromiso del Composite entre transparencia y seguridad.
 
 ## Ejercicio 3: la cancha que se divide en dos
 
@@ -103,23 +103,23 @@ _(tu respuesta)_
    ```
 3. Responde: ¿`CanchaDivisible` es una hoja o un compuesto? ¿Qué tiene de cada uno?
 
-_(tu respuesta)_
+Es las dos cosas a la vez, aunque se usa como un nodo más del árbol. Tiene de **hoja** que se reserva completa como una unidad (`reservar`) y que tiene tipo propio ("cancha"), sin necesidad de un calendario propio. Tiene de **compuesto** que contiene otros reservables, sus dos mitades, y delega en ellas: su disponibilidad depende de la de sus hijas, y `buscar`, `encontrar` y `rutas` bajan hacia las mitades.
 
 4. Responde: ¿por qué `reservar` verifica las dos mitades antes de reservar la primera? ¿Qué regla de la Semana 11 es esa?
 
-_(tu respuesta)_
+Porque si reservara la primera mitad y la segunda fallara (ocupada o por el límite de horas), quedaría media reserva: la cancha a medio ocupar y un estado inconsistente. Verificando las dos antes, o se reservan las dos o ninguna. Es la regla del agregado de la Semana 11: cada operación deja el agregado cumpliendo sus invariantes, y una operación rechazada no cambia nada (todo o nada).
 
 5. Responde: si alguien hace `biblioteca.agregar(campus)`, el campus queda adentro de uno de sus propios hijos. ¿Qué pasa la próxima vez que alguien llama `campus.buscar("sala", 18, 19)`? ¿Dónde pondrías la verificación para impedirlo, y qué tendría que saber hacer cada nodo?
 
-_(tu respuesta)_
+Se crea un ciclo: `campus.buscar` baja a la biblioteca, que le pregunta al campus, que vuelve a la biblioteca... La recursión nunca llega a una hoja y termina con un `RecursionError` (se excede la profundidad máxima). Pondría la verificación en `Grupo.agregar`: antes de agregar un hijo, comprobar que ese hijo no es el propio grupo ni lo contiene. Para eso cada nodo tendría que saber responder `contiene(nodo)`: una hoja devuelve `True` solo si es ella misma, y un grupo si es él mismo o si alguno de sus hijos lo contiene.
 
 ### Checklist final
 
-- [ ] Ninguna búsqueda pregunta de qué clase es un nodo.
-- [ ] Agregar un nivel, o un tipo de recurso nuevo, no cambia ningún método.
-- [ ] Cualquier nodo del árbol responde las mismas operaciones, y la recursión termina en las hojas.
-- [ ] Reservar la cancha completa no deja nunca media reserva.
-- [ ] Los tests de los tres ejercicios pasan.
+- [x] Ninguna búsqueda pregunta de qué clase es un nodo.
+- [x] Agregar un nivel, o un tipo de recurso nuevo, no cambia ningún método.
+- [x] Cualquier nodo del árbol responde las mismas operaciones, y la recursión termina en las hojas.
+- [x] Reservar la cancha completa no deja nunca media reserva.
+- [x] Los tests de los tres ejercicios pasan.
 
 ## Antes de la próxima sesión
 
@@ -127,4 +127,4 @@ _(tu respuesta)_
 
 La semana pasada, el calendario avisaba a una lista de espera que vivía en la misma memoria. Ahora imagina 300 estudiantes con la app abierta en el calendario de la cancha-1 el día de inscripciones: cuando alguien reserva, los 300 tienen que ver la franja ocupada sin refrescar. ¿Quién tendría que avisar a esos 300 teléfonos, y por qué Observer, como lo escribimos, no alcanza?
 
-_(tu respuesta)_
+Un servidor de tiempo real que mantenga una conexión abierta con cada teléfono (por ejemplo WebSockets o Server-Sent Events) y les empuje el cambio: cuando el calendario de la cancha-1 publica "ocupada", ese servidor reenvía el mensaje a los 300 suscritos a ese canal. Observer, como lo escribimos, no alcanza porque los observadores viven en la misma memoria y el mismo proceso que el calendario, y se les avisa con una llamada de método síncrona; los teléfonos están en otras máquinas, conectados a distintos servidores detrás de un balanceador, y pueden desconectarse. Hace falta un canal por red, un pub/sub entre servidores y avisar de forma asíncrona para que un teléfono lento no frene la reserva.

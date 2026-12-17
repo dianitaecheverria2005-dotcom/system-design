@@ -26,35 +26,37 @@ Corre las pruebas con:
     pytest test_penalizaciones_ejercicio1.py
 """
 
+MINUTOS_SIN_PENALIZACION = 1440
+MINUTOS_PENALIZACION_LEVE = 120
+PUNTOS_CANCELACION_LEVE = 1
+PUNTOS_CANCELACION_TARDIA = 2
+PUNTOS_NO_PRESENTARSE = 3
 PUNTOS_PARA_BLOQUEAR = 3
 
-def puntos_por_cancelar(minutos: int):
-  if minutos >= 1440:
-    return 0
-  elif minutos >= 120 and minutos <1440:
-    return 1
-  elif minutos < 120:
-    return 2
+
+def puntos_por_cancelar(minutos):
+    if minutos >= MINUTOS_SIN_PENALIZACION:
+        return 0
+    if minutos >= MINUTOS_PENALIZACION_LEVE:
+        return PUNTOS_CANCELACION_LEVE
+    return PUNTOS_CANCELACION_TARDIA
+
 
 class HistorialDePenalizaciones:
+    def __init__(self):
+        self._puntos = {}
 
-  def __init__(self):
-    self._puntos = {}
+    def _sumar(self, estudiante, puntos):
+        self._puntos[estudiante] = self._puntos.get(estudiante, 0) + puntos
 
-  def _sumar(self, estudiante, puntos):
-    if estudiante not in self._puntos:
-      self._puntos[estudiante] = 0
+    def puntos_de(self, estudiante):
+        return self._puntos.get(estudiante, 0)
 
-    self._puntos[estudiante] += puntos
+    def cancelar(self, estudiante, minutos):
+        self._sumar(estudiante, puntos_por_cancelar(minutos))
 
-  def cancelar(self, estudiante, minutos):
-    self._sumar(estudiante, puntos_por_cancelar(minutos))
+    def no_presentarse(self, estudiante):
+        self._sumar(estudiante, PUNTOS_NO_PRESENTARSE)
 
-  def esta_bloqueada(self, estudiante):
-    if estudiante not in self._puntos:
-      self._puntos[estudiante] = 0
-
-    return self._puntos[estudiante] >= PUNTOS_PARA_BLOQUEAR
-
-  def no_presentarse(self, estudiante):
-    self._sumar(estudiante, 3)
+    def esta_bloqueada(self, estudiante):
+        return self.puntos_de(estudiante) >= PUNTOS_PARA_BLOQUEAR

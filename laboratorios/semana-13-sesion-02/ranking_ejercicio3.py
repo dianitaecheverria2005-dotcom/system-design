@@ -37,8 +37,8 @@ Esta vez no hay codigo de partida. Corre las pruebas con:
     pytest test_ranking_ejercicio3.py
 """
 
-
 from actividad import Publicacion
+# TODO: escribe aqui la clase OrdenadorDeFeed.
 
 
 class OrdenadorDeFeed:

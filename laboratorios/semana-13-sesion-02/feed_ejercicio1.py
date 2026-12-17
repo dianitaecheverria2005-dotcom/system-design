@@ -37,12 +37,15 @@ class FeedEnEscritura:
             self.seguidores[autor].append(estudiante)
 
     def publicar(self, publicacion):
-        for estudiante in self.seguidores.get(publicacion.autor, []):
-            self.almacen.agregar("feed: {estudiante}", publicacion)
-
+        # TODO 1: agrega la publicacion a la lista "feed:<estudiante>" de cada
+        # seguidor del autor, con self.almacen.agregar.
+        for seguidor in self.seguidores.get(publicacion.autor, []):
+            self.almacen.agregar("feed:" + seguidor, publicacion)
 
     def leer(self, estudiante, cantidad=10):
-        return mas_recientes(self.almacen.leer(f"feed:{estudiante}"), cantidad)
+        # TODO 2: lee la lista "feed:<estudiante>" (una sola lectura) y devuelve
+        # las `cantidad` mas recientes, con mas_recientes.
+        return mas_recientes(self.almacen.leer("feed:" + estudiante), cantidad)
 
 
 class FeedEnLectura:
@@ -57,14 +60,17 @@ class FeedEnLectura:
             self.seguidos[estudiante].append(autor)
 
     def publicar(self, publicacion):
-        self.almacen.agregar(f'autor:{publicacion.autor}', publicacion)
+        # TODO 3: agrega la publicacion una sola vez, a la lista "autor:<autor>".
+        self.almacen.agregar("autor:" + publicacion.autor, publicacion)
 
     def leer(self, estudiante, cantidad=10):
-        posts = []
-        for siguiendo in self.seguidos.get(estudiante, []):
-            posts = posts + self.almacen.leer(f"autor{siguiendo}")
-
-        return mas_recientes(posts, cantidad)
+        # TODO 4: lee la lista "autor:<autor>" de cada autor que sigue el
+        # estudiante (una lectura por autor), juntalas y devuelve las
+        # `cantidad` mas recientes.
+        publicaciones = []
+        for autor in self.seguidos.get(estudiante, []):
+            publicaciones = publicaciones + self.almacen.leer("autor:" + autor)
+        return mas_recientes(publicaciones, cantidad)
 
 
 def simular(feed):

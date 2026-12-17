@@ -35,6 +35,8 @@ CUPO_OFICIAL = 6
 
 
 def semana_de(fecha):
+    """La semana de una fecha "AAAA-MM-DD", como (anio, numero de semana).
+    Dos fechas de la misma semana (de lunes a domingo) dan lo mismo."""
     anio, semana, _ = date.fromisoformat(fecha).isocalendar()
     return (anio, semana)
 

@@ -1,3 +1,5 @@
+"""Pruebas del Ejercicio 3: las escriben ustedes, en pareja, una a la vez."""
+
 import pytest
 from recurrentes_ejercicio3 import AgendaDeCancha
 from reservas import CalendarioDeCancha

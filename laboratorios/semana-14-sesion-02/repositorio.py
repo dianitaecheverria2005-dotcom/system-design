@@ -39,9 +39,9 @@ class RepositorioSQLite:
         return fila[0]
 
     def borrar(self, id_reserva):
-        self.conexion.execute(
-            "DELETE FROM reservas WHERE estudiante = (SELECT estudiante FROM reservas WHERE id = ?)",
-            (id_reserva,))
+        # Error corregido (Ejercicio 3): antes borraba TODAS las reservas del
+        # estudiante dueno de esa reserva; ahora borra solo la del id.
+        self.conexion.execute("DELETE FROM reservas WHERE id = ?", (id_reserva,))
         self.conexion.commit()
 
     def sumar_puntos(self, estudiante, puntos):

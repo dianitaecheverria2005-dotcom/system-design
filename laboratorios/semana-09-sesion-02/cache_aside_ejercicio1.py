@@ -16,7 +16,7 @@ from repositorio import RepositorioDeReservas
 
 
 class ServicioSinCache:
-    def _init_(self, repositorio):
+    def __init__(self, repositorio):
         self.repositorio = repositorio
 
     def disponibilidad(self, cancha, fecha):
@@ -24,7 +24,7 @@ class ServicioSinCache:
 
 
 class ServicioConCacheAside:
-    def _init_(self, repositorio):
+    def __init__(self, repositorio):
         self.repositorio = repositorio
         self.cache = {}
         self.aciertos = 0
@@ -37,17 +37,13 @@ class ServicioConCacheAside:
         # consulta el repositorio, guarda la respuesta en self.cache y
         # devuelvela.
         clave = (cancha, fecha)
-
         if clave in self.cache:
             self.aciertos += 1
             return self.cache[clave]
-
         self.fallos += 1
-
-        disponible = self.repositorio.consultar_disponibilidad(cancha, fecha)
-        self.cache[clave] = disponible
-
-        return disponible
+        libres = self.repositorio.consultar_disponibilidad(cancha, fecha)
+        self.cache[clave] = libres
+        return libres
 
 
 def medir(servicio, repeticiones):
@@ -57,7 +53,7 @@ def medir(servicio, repeticiones):
     return time.perf_counter() - inicio
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     sin_cache = ServicioSinCache(RepositorioDeReservas())
     print("Sin cache, 50 consultas:", round(medir(sin_cache, 50), 3), "segundos")
 

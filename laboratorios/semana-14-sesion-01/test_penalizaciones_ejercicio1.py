@@ -21,7 +21,7 @@ def test_cancelacion_casos_frontera():
 def test_estudiante_con_tres_puntos_bloqueado():
     historial = HistorialDePenalizaciones()
 
-    historial.cancelar('Ana', 600) 
+    historial.cancelar('Ana', 600)
     assert historial.esta_bloqueada('Ana') == False
 
     historial.cancelar('Ana', 10)
@@ -39,4 +39,18 @@ def test_no_presentarse_bloquea_estudiante():
 
     assert historial.esta_bloqueada("Ana") == True
 
-#Hay mas pruebas que debemos ir creando para confirmar la calidad del comportamiento de la funcionalidad
+def test_no_presentarse_da_tres_puntos():
+    historial = HistorialDePenalizaciones()
+
+    historial.no_presentarse("Ana")
+
+    assert historial.puntos_de("Ana") == 3
+
+
+def test_las_penalizaciones_de_un_estudiante_no_bloquean_a_otro():
+    historial = HistorialDePenalizaciones()
+
+    historial.no_presentarse("Ana")
+
+    assert historial.esta_bloqueada("Ana") == True
+    assert historial.esta_bloqueada("Beto") == False
